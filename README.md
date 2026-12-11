@@ -4,8 +4,8 @@ An end-to-end data pipeline built with Apache Airflow, MySQL, and Docker.
 
 ## What it does
 Loads a 200-row employee dataset (CSV) into a MySQL database using an Airflow DAG with two tasks:
-- `read_csv` — reads `people.csv` into memory
-- `load_to_mysql` — creates the table and inserts all records
+- `read_csv` — checks that `people.csv` can be read and passes its path on
+- `load_to_mysql` — reads the file at that path, creates the table and inserts all records
 
 ## Stack
 - Apache Airflow 2.9.1
@@ -34,7 +34,6 @@ Python packages are installed in the `Dockerfile`. After changing it, run `docke
   uniqueness constraint on `id`. A production pipeline would use `INSERT IGNORE` or 
   `ON DUPLICATE KEY UPDATE` to make runs safely repeatable.
 
-- **XCom at scale** — passing the full dataset through Airflow's metadata DB is 
-  acceptable for small files but does not scale. A production pipeline would write 
-  to object storage (S3, GCS) or a staging table and pass only a reference through 
-  XCom.
+- **Local file staging** — only the file path goes through XCom, so every task must 
+  see the same `./data` volume. Running workers on several machines would need shared 
+  or object storage (S3, GCS).

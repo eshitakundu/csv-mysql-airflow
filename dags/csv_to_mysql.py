@@ -6,13 +6,13 @@ import pandas as pd
 from airflow.providers.mysql.hooks.mysql import MySqlHook
 
 def read_csv():
-    df = pd.read_csv('/opt/airflow/data/people.csv')
-    return df.to_dict('records')
+    path = '/opt/airflow/data/people.csv'
+    pd.read_csv(path, nrows=0)  # fail here, not in the load, if the file is missing or empty
+    return path
 
 def load_to_mysql(**context):
     hook = MySqlHook(mysql_conn_id='mysql_default')
-    records = context['ti'].xcom_pull(task_ids='read_csv')
-    df = pd.DataFrame(records)
+    df = pd.read_csv(context['ti'].xcom_pull(task_ids='read_csv'))
     
     conn = hook.get_conn()
     cursor = conn.cursor()
